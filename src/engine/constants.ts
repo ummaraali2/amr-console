@@ -28,7 +28,11 @@ export const TELEMETRY_BUFFER_LENGTH = MAX_SLOTS * FLOATS_PER_SLOT;
 export const FIELD_X = 0;
 /** Position z, metres, warehouse frame. The floor plane is x/z; y is up. */
 export const FIELD_Z = 1;
-/** Heading, radians, in (-π, π]. Zero faces +x, positive turns toward +z. */
+/**
+ * Heading, radians, in (-π, π]. Zero faces +x; positive is counter-clockwise
+ * seen from above, turning +x toward −z. This is three.js `rotation.y`, so the
+ * renderer applies it without conversion.
+ */
 export const FIELD_YAW = 2;
 /** Velocity x component, metres/second, warehouse frame. */
 export const FIELD_VX = 3;
@@ -115,8 +119,21 @@ export const RENDER_DELAY_MS = 120;
 /** An operator command with no fleet-manager acknowledgement after this is REJECTED. */
 export const COMMAND_TIMEOUT_MS = 3000;
 
-/** Number of (arrival − source) samples in the clock-offset rolling median. */
-export const CLOCK_SYNC_WINDOW = 64;
+/**
+ * Number of (arrival − source) samples in the clock-offset rolling median.
+ * At 1,280 samples/s this is a 0.2 s window. Large enough that ±25 ms of
+ * jitter moves the median by about 1 ms (standard error), small enough to
+ * follow a clock step within a fraction of a second.
+ */
+export const CLOCK_SYNC_WINDOW = 256;
+
+/**
+ * Samples kept per slot for interpolation. Two are not enough: with a 100 ms
+ * publish interval and RENDER_DELAY_MS = 120, the render time falls before
+ * the older of the two newest samples for the first ~20 ms after each
+ * arrival. Four covers that, plus one late or lost sample.
+ */
+export const INTERPOLATION_HISTORY = 4;
 
 // ─── Simulation ─────────────────────────────────────────────────────────────
 
@@ -138,6 +155,55 @@ export const SIM_TICKS_PER_PUBLISH = SIM_TICK_HZ / SIM_PUBLISH_HZ;
 
 /** Robots in the scripted incident scenario. */
 export const INCIDENT_FLEET_SIZE = 128;
+
+/** Seed of the incident scenario. Same seed, same run, bit for bit. */
+export const INCIDENT_SEED = 74;
+
+/**
+ * Capacity of the worker-to-main sample ring, in samples. A power of two so
+ * a wrapping 32-bit write counter maps onto it cleanly. At 1,280 samples/s
+ * this holds 12.8 s, enough to ride out a throttled background tab.
+ */
+export const SAMPLE_RING_CAPACITY = 16_384;
+
+// ─── Warehouse geometry ─────────────────────────────────────────────────────
+
+/** Pick aisles run along z. Narrow, one-way, alternating direction. */
+export const AISLE_COUNT = 8;
+/**
+ * Cross-aisles run along x. They are the main travel routes, with two
+ * one-way lanes each, one in each direction.
+ */
+export const CROSS_AISLE_COUNT = 4;
+/**
+ * Centre-to-centre distance between adjacent aisles, metres. Together with
+ * CROSS_AISLE_SPACING_M this sizes the floor (63 m × 73.5 m, 680 cells) so
+ * 128 robots flow: measured over ten seeds, mean speed 1.06 m/s against a
+ * 1.5 m/s limit, and no robot waits longer than ~17 s. On a 6 m × 18 m floor
+ * the same fleet crawled at 0.6 m/s.
+ */
+export const AISLE_SPACING_M = 9;
+/** Centre-to-centre distance between adjacent cross-aisles, metres. */
+export const CROSS_AISLE_SPACING_M = 24;
+/**
+ * Length of one traffic cell, metres. A cell holds at most one robot. Every
+ * hop between neighbouring cell centres, including through an intersection,
+ * is exactly this long.
+ */
+export const CELL_LENGTH_M = 1.5;
+
+// ─── Robot kinematics ───────────────────────────────────────────────────────
+
+/** Chassis length, metres. Centres closer than this are a collision. */
+export const ROBOT_LENGTH_M = 1.0;
+/** Chassis width, metres. */
+export const ROBOT_WIDTH_M = 0.7;
+/** Top speed, metres/second. */
+export const MAX_SPEED_MPS = 1.5;
+/** Acceleration and braking limit, metres/second². */
+export const MAX_ACCEL_MPS2 = 1.5;
+/** Turn-rate limit, radians/second. Omnidirectional: the chassis turns while it drives. */
+export const MAX_YAW_RATE_RADPS = 2.5;
 
 // ─── DVR ────────────────────────────────────────────────────────────────────
 
