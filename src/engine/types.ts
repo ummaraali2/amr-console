@@ -135,26 +135,3 @@ export type CommandAck =
       /** Fleet-manager explanation when reason is REFUSED; empty otherwise. */
       readonly detail: string;
     };
-
-// ─── Source events ──────────────────────────────────────────────────────────
-
-/**
- * Discrete changes a source reports to the UI. These are the only telemetry
- * facts that may cause a React render; continuous values never do.
- * `atMs` is session milliseconds on the authoritative clock.
- */
-export type SourceEvent =
-  | { readonly type: 'ROBOT_JOINED'; readonly slot: number; readonly atMs: number }
-  | { readonly type: 'ROBOT_LEFT'; readonly slot: number; readonly atMs: number }
-  | { readonly type: 'ROBOT_STALE'; readonly slot: number; readonly atMs: number }
-  | { readonly type: 'ROBOT_RESTORED'; readonly slot: number; readonly atMs: number }
-  | {
-      readonly type: 'STATE_CHANGED';
-      readonly slot: number;
-      readonly atMs: number;
-      readonly from: RobotStateCode;
-      readonly to: RobotStateCode;
-    }
-  | { readonly type: 'CONNECTION_CHANGED'; readonly connected: boolean; readonly atMs: number };
-
-export type SourceEventListener = (event: SourceEvent) => void;
