@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+
+/*
+ * Mirrors src/design/tokens.ts. Tailwind's default palette, fonts, type
+ * scale and shadows are cleared, so an off-token color or a drop shadow
+ * cannot be written by accident.
+ */
+@theme {
+  --color-*: initial;
+  --color-base: #090A0F;
+  --color-surface: #0F1117;
+  --color-elevated: #161B22;
+  --color-grid: #161922;
+  --color-rule: rgba(255,255,255,0.08);
+  --color-nominal: #00F0FF;
+  --color-rerouting: #FFB020;
+  --color-fault: #FF3B30;
+  --color-approved: #00E676;
+  --color-tow: #A855F7;
+  --color-unknown: #4B5563;
+  --color-text-hi: #E8ECF2;
+  --color-text-mid: #9BA3AE;
+  --color-text-low: #6B7280;
+
+  --font-*: initial;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --text-*: initial;
+  --text-caption: 10px;
+  --text-caption--line-height: 14px;
+  --text-label: 11px;
+  --text-label--line-height: 16px;
+  --text-body: 13px;
+  --text-body--line-height: 20px;
+  --text-heading: 15px;
+  --text-heading--line-height: 20px;
+  --text-display: 20px;
+  --text-display--line-height: 24px;
+
+  --spacing: 4px;
+  --spacing-header: 48px;
+  --spacing-rail: 320px;
+  --spacing-dvr: 72px;
+  --spacing-hitl: 440px;
+
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-base);
+    color: var(--color-text-hi);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    /* Invariant 6: every digit on screen is tabular unless proven otherwise. */
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: dark;
+  }
+}
