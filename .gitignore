@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Performance recording exports (Chrome DevTools, React Profiler)
+*.cpuprofile
+*.heapprofile
+*.heapsnapshot
+*.heaptimeline
+Trace-*.json
+trace-*.json
+profiling-data*.json
+perf/
+
+# Editor and logs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
+.vercel
